@@ -1,16 +1,35 @@
 
 const API_URL = "https://dummyjson.com";
 
-// GET: Fetch products with pagination
-export const fetchProducts = async ({ page = 1, limit = 8 } = {}) => {
+// GET: Fetch products with pagination and optional category
+export const fetchProducts = async ({
+  page = 1,
+  limit = 8,
+  category = "",
+} = {}) => {
   const skip = (page - 1) * limit;
 
+  const endpoint = category
+    ? `${API_URL}/products/category/${encodeURIComponent(category)}`
+    : `${API_URL}/products`;
+
   const response = await fetch(
-    `${API_URL}/products?limit=${limit}&skip=${skip}`
+    `${endpoint}?limit=${limit}&skip=${skip}`
   );
 
   if (!response.ok) {
     throw new Error("Failed to fetch products. Please try again.");
+  }
+
+  return response.json();
+};
+
+// GET: Fetch all product categories
+export const fetchCategories = async () => {
+  const response = await fetch(`${API_URL}/products/category-list`);
+
+  if (!response.ok) {
+    throw new Error("Failed to fetch product categories.");
   }
 
   return response.json();
