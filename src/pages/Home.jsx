@@ -2,6 +2,7 @@
 import React, { useState, useMemo } from "react";
 
 import Navbar from "../components/Navbar";
+import CategoryList from "../components/CategoryList";
 import ProductGrid from "../components/ProductGrid";
 import LoadingSkeleton from "../components/LoadingSkeleton";
 import ErrorState from "../components/ErrorState";
@@ -14,6 +15,7 @@ import { useProductMutations } from "../hooks/useProductMutations";
 function Home() {
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState("");
+  const [selectedCategory, setSelectedCategory] = useState("");
 
   const {
     products,
@@ -23,7 +25,9 @@ function Home() {
     error,
     isFetching,
     refetch,
-  } = useProducts(page);
+    categories,
+    categoriesLoading,
+  } = useProducts(page, selectedCategory);
 
   const {
     addProduct,
@@ -40,6 +44,12 @@ function Home() {
     );
   }, [products, search]);
 
+  const handleCategoryChange = (category) => {
+    setSelectedCategory(category);
+    setPage(1);
+    setSearch("");
+  };
+
   const handleAddProduct = () => {
     addProduct({
       title: "New Sample Product",
@@ -51,51 +61,72 @@ function Home() {
   };
 
   return (
-    <div className="app-container">
+    <div className="min-h-screen bg-[#FAF7F2]">
       <Navbar search={search} setSearch={setSearch} />
 
-      <main className="home-container">
-        <section className="hero-section">
+      <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:py-10">
+
+        <section className="mb-10 flex flex-col items-start justify-between gap-6 rounded-2xl bg-[#E9D8C5] p-7 sm:p-10 md:flex-row md:items-center">
           <div>
-            <p className="hero-label">WELCOME TO SHOPEASE</p>
-            <h1>Find Products You'll Love</h1>
-            <p>
+            <p className="mb-3 text-xs font-extrabold tracking-[2px] text-[#8B6246]">
+              WELCOME TO SHOPEASE
+            </p>
+
+            <h1 className="mb-3 text-3xl font-extrabold text-[#493326] sm:text-4xl">
+              Find Products You'll Love
+            </h1>
+
+            <p className="max-w-lg leading-7 text-[#71543F]">
               Explore our collection of products at great prices.
             </p>
           </div>
 
           <button
             type="button"
-            className="add-product-button"
             onClick={handleAddProduct}
             disabled={isAdding}
+            className="rounded-lg bg-[#8B6246] px-6 py-3 font-semibold text-white transition hover:bg-[#694832] disabled:opacity-60"
           >
-            <i className="fas fa-plus"></i>
+            <i className="fas fa-plus mr-2"></i>
             {isAdding ? "Adding..." : "Add Product"}
           </button>
         </section>
 
         {addError && (
-          <p className="mutation-error" role="alert">
+          <p className="mb-4 rounded-lg bg-red-50 p-3 text-sm text-red-700" role="alert">
             {addError.message}
           </p>
         )}
 
         {deleteError && (
-          <p className="mutation-error" role="alert">
+          <p className="mb-4 rounded-lg bg-red-50 p-3 text-sm text-red-700" role="alert">
             {deleteError.message}
           </p>
         )}
 
-        <section className="products-section">
-          <div className="section-heading">
+        <CategoryList
+          categories={categories}
+          selectedCategory={selectedCategory}
+          onSelectCategory={handleCategoryChange}
+          isLoading={categoriesLoading}
+        />
+
+        <section>
+          <div className="mb-6 flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
             <div>
-              <h2>Our Products</h2>
-              <p>Discover something special today.</p>
+              <h2 className="mb-2 text-2xl font-bold capitalize text-[#493326]">
+                {selectedCategory
+                  ? selectedCategory.replaceAll("-", " ")
+                  : "Our Products"}
+              </h2>
+
+              <p className="text-sm text-[#8A7768]">
+                Discover something special today.
+              </p>
             </div>
 
             {isFetching && !isPending && (
-              <span className="refresh-indicator">
+              <span className="text-sm text-[#8B6246]" role="status">
                 Updating products...
               </span>
             )}
@@ -104,25 +135,16 @@ function Home() {
           {isPending ? (
             <LoadingSkeleton />
           ) : isError ? (
-            <ErrorState
-              error={error}
-              onRetry={refetch}
-            />
+            <ErrorState error={error} onRetry={refetch} />
           ) : filteredProducts.length === 0 ? (
             <EmptyState
-              title={
-                search
-                  ? "No matching products"
-                  : "No products available"
-              }
+              title={search ? "No matching products" : "No products available"}
               message={
                 search
                   ? "Try another search term."
                   : "There are currently no products to display."
               }
-              onReset={
-                search ? () => setSearch("") : undefined
-              }
+              onReset={search ? () => setSearch("") : undefined}
             />
           ) : (
             <ProductGrid
