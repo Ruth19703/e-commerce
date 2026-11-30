@@ -1,8 +1,7 @@
 
 import React, { useState, useMemo } from "react";
+import { useSearchParams } from "react-router-dom";
 
-import Navbar from "../components/Navbar";
-import CategoryList from "../components/CategoryList";
 import ProductGrid from "../components/ProductGrid";
 import LoadingSkeleton from "../components/LoadingSkeleton";
 import ErrorState from "../components/ErrorState";
@@ -12,10 +11,12 @@ import Pagination from "../components/Pagination";
 import { useProducts } from "../hooks/useProducts";
 import { useProductMutations } from "../hooks/useProductMutations";
 
-function Home() {
+function Products() {
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState("");
-  const [selectedCategory, setSelectedCategory] = useState("");
+  const [searchParams] = useSearchParams();
+
+  const selectedCategory = searchParams.get("category") || "";
 
   const {
     products,
@@ -25,16 +26,11 @@ function Home() {
     error,
     isFetching,
     refetch,
-    categories,
-    categoriesLoading,
   } = useProducts(page, selectedCategory);
 
   const {
-    addProduct,
     deleteProduct,
-    isAdding,
     isDeleting,
-    addError,
     deleteError,
   } = useProductMutations();
 
@@ -44,80 +40,56 @@ function Home() {
     );
   }, [products, search]);
 
-  const handleCategoryChange = (category) => {
-    setSelectedCategory(category);
-    setPage(1);
-    setSearch("");
-  };
-
-  const handleAddProduct = () => {
-    addProduct({
-      title: "New Sample Product",
-      price: 99.99,
-      category: "beauty",
-      thumbnail:
-        "https://dummyjson.com/image/200x200/008080/ffffff?text=New+Product",
-    });
-  };
-
   return (
     <div className="min-h-screen bg-[#FAF7F2]">
-      <Navbar search={search} setSearch={setSearch} />
-
       <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:py-10">
 
-        <section className="mb-10 flex flex-col items-start justify-between gap-6 rounded-2xl bg-[#E9D8C5] p-7 sm:p-10 md:flex-row md:items-center">
-          <div>
-            <p className="mb-3 text-xs font-extrabold tracking-[2px] text-[#8B6246]">
-              WELCOME TO SHOPEASE
-            </p>
+        <section className="mb-10 rounded-2xl bg-[#E9D8C5] p-7 sm:p-10">
+          <p className="mb-3 text-xs font-extrabold tracking-[2px] text-[#8B6246]">
+            NOVA
+          </p>
 
-            <h1 className="mb-3 text-3xl font-extrabold text-[#493326] sm:text-4xl">
-              Find Products You'll Love
-            </h1>
+          <h1 className="mb-3 text-3xl font-extrabold text-[#493326] sm:text-4xl">
+            Explore Our Products
+          </h1>
 
-            <p className="max-w-lg leading-7 text-[#71543F]">
-              Explore our collection of products at great prices.
-            </p>
-          </div>
-
-          <button
-            type="button"
-            onClick={handleAddProduct}
-            disabled={isAdding}
-            className="rounded-lg bg-[#8B6246] px-6 py-3 font-semibold text-white transition hover:bg-[#694832] disabled:opacity-60"
-          >
-            <i className="fas fa-plus mr-2"></i>
-            {isAdding ? "Adding..." : "Add Product"}
-          </button>
+          <p className="max-w-lg leading-7 text-[#71543F]">
+            Discover products you will love at great prices.
+          </p>
         </section>
 
-        {addError && (
-          <p className="mb-4 rounded-lg bg-red-50 p-3 text-sm text-red-700" role="alert">
-            {addError.message}
-          </p>
+        {selectedCategory && (
+          <div className="mb-6 flex items-center justify-between gap-3">
+            <h2 className="text-xl font-bold capitalize text-[#493326]">
+              {selectedCategory.replaceAll("-", " ")}
+            </h2>
+
+            <button
+              type="button"
+              onClick={() => {
+                window.location.href = "/products";
+              }}
+              className="text-sm font-semibold text-[#8B6246] underline"
+            >
+              View all products
+            </button>
+          </div>
         )}
 
         {deleteError && (
-          <p className="mb-4 rounded-lg bg-red-50 p-3 text-sm text-red-700" role="alert">
+          <p
+            className="mb-4 rounded-lg bg-red-50 p-3 text-sm text-red-700"
+            role="alert"
+          >
             {deleteError.message}
           </p>
         )}
 
-        <CategoryList
-          categories={categories}
-          selectedCategory={selectedCategory}
-          onSelectCategory={handleCategoryChange}
-          isLoading={categoriesLoading}
-        />
-
         <section>
           <div className="mb-6 flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
             <div>
-              <h2 className="mb-2 text-2xl font-bold capitalize text-[#493326]">
-                {selectedCategory
-                  ? selectedCategory.replaceAll("-", " ")
-                  : "Our Products"}
+              <h2 className="mb-2 text-2xl font-bold text-[#493326]">
+                {selectedCategory ? "Category Products" : "Our Products"}
               </h2>
 
               <p className="text-sm text-[#8A7768]">
@@ -138,13 +110,19 @@ function Home() {
             <ErrorState error={error} onRetry={refetch} />
           ) : filteredProducts.length === 0 ? (
             <EmptyState
-              title={search ? "No matching products" : "No products available"}
+              title={
+                search
+                  ? "No matching products"
+                  : "No products available"
+              }
               message={
                 search
                   ? "Try another search term."
                   : "There are currently no products to display."
               }
-              onReset={search ? () => setSearch("") : undefined}
+              onReset={
+                search ? () => setSearch("") : undefined
+              }
             />
           ) : (
             <ProductGrid
@@ -168,4 +146,4 @@ function Home() {
   );
 }
 
-export default Home;
+export default Products;
