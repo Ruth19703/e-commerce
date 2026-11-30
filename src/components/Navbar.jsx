@@ -5,7 +5,6 @@ function Navbar({ search, setSearch }) {
   return (
     <nav className="sticky top-0 z-50 border-b border-[#E9D8C5] bg-[#FFFCF8]">
       <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-6 py-4">
-
         <a href="/" className="flex items-center gap-3 text-2xl font-extrabold text-[#493326]">
           <span className="grid h-10 w-10 place-items-center rounded-xl bg-[#8B6246] text-white">
             E
@@ -34,25 +33,13 @@ function Navbar({ search, setSearch }) {
           </button>
         </div>
 
-        <div className="flex items-center gap-5 text-sm font-semibold text-[#493326]">
-          <a href="#home" className="flex items-center gap-2 hover:text-[#8B6246]">
-            <i className="fas fa-home"></i>
-            <span>Home</span>
-          </a>
-
-          <button
-            type="button"
-            className="flex items-center gap-2"
-            aria-label="Shopping cart"
-          >
-            <i className="fas fa-shopping-cart"></i>
-            <span>Cart</span>
-            <span className="grid h-6 w-6 place-items-center rounded-full bg-[#8B6246] text-xs text-white">
-              0
-            </span>
-          </button>
-        </div>
-
+        <a
+          href="#home"
+          className="flex items-center gap-2 text-sm font-semibold text-[#493326] hover:text-[#8B6246]"
+        >
+          <i className="fas fa-home"></i>
+          Home
+        </a>
       </div>
     </nav>
   );
