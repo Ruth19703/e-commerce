@@ -13,7 +13,7 @@ import {
 
 const LIMIT = 12;
 
-export function useProducts(page = 1, category = "") {
+export function useProducts(page = 1, category = "", enabled = true) {
   const queryClient = useQueryClient();
 
   const categoriesQuery = useQuery({
@@ -32,6 +32,7 @@ export function useProducts(page = 1, category = "") {
       }),
     placeholderData: keepPreviousData,
     staleTime: 5 * 60 * 1000,
+    enabled,
   });
 
   // Prefetch the next page
@@ -40,7 +41,7 @@ export function useProducts(page = 1, category = "") {
       (query.data?.total || 0) / LIMIT
     );
 
-    if (query.data && page < totalPages) {
+    if (enabled && query.data && page < totalPages) {
       queryClient.prefetchQuery({
         queryKey: ["products", category, page + 1],
         queryFn: () =>
@@ -52,7 +53,7 @@ export function useProducts(page = 1, category = "") {
         staleTime: 5 * 60 * 1000,
       });
     }
-  }, [query.data, page, category, queryClient]);
+  }, [enabled, query.data, page, category, queryClient]);
 
   return {
     ...query,
