@@ -11,6 +11,8 @@ import Navbar from "./components/Navbar";
 import Products from "./pages/Products";
 import Categories from "./pages/Categories";
 import AddProduct from "./pages/AddProducts";
+import LoadMore from "./pages/LoadMore";
+import InfiniteScroll from "./pages/InfiniteScroll";
 
 function AppContent() {
   const [search, setSearch] = useState("");
@@ -28,6 +30,16 @@ function AppContent() {
         <Route
           path="/products"
           element={<Products search={search} />}
+        />
+
+        <Route
+          path="/load-more"
+          element={<LoadMore />}
+        />
+
+        <Route
+          path="/infinite-scroll"
+          element={<InfiniteScroll />}
         />
 
         <Route path="/categories" element={<Categories />} />
