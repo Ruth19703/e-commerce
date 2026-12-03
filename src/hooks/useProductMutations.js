@@ -1,104 +1,33 @@
 
-import { useMutation, useQueryClient } from "@tanstack/react-query";
 import {
-  addProduct,
-  deleteProduct,
+  useMutation,
+  useQueryClient,
+} from "@tanstack/react-query";
+
+import {
+  addProduct as addProductApi,
+  deleteProduct as deleteProductApi,
 } from "../services/productApi";
 
 export function useProductMutations() {
   const queryClient = useQueryClient();
 
-  // ADD PRODUCT
+  // Add product
   const addMutation = useMutation({
-    mutationFn: addProduct,
+    mutationFn: addProductApi,
 
-    onMutate: async (newProduct) => {
-      await queryClient.cancelQueries({
-        queryKey: ["products"],
-      });
-
-      const previousProducts = queryClient.getQueriesData({
-        queryKey: ["products"],
-      });
-
-      // Optimistically update the first page
-      queryClient.setQueryData(["products", 1], (oldData) => {
-        if (!oldData) return oldData;
-
-        return {
-          ...oldData,
-          products: [
-            {
-              ...newProduct,
-              id: `temp-${Date.now()}`,
-            },
-            ...oldData.products,
-          ].slice(0, 8),
-          total: oldData.total + 1,
-        };
-      });
-
-      return { previousProducts };
-    },
-
-    onError: (_error, _newProduct, context) => {
-      context?.previousProducts?.forEach(([queryKey, data]) => {
-        queryClient.setQueryData(queryKey, data);
-      });
-    },
-
-    onSettled: () => {
+    onSuccess: () => {
       queryClient.invalidateQueries({
         queryKey: ["products"],
       });
     },
   });
 
-  // DELETE PRODUCT
+  // Delete product
   const deleteMutation = useMutation({
-    mutationFn: deleteProduct,
+    mutationFn: deleteProductApi,
 
-    onMutate: async (productId) => {
-      await queryClient.cancelQueries({
-        queryKey: ["products"],
-      });
-
-      const previousProducts = queryClient.getQueriesData({
-        queryKey: ["products"],
-      });
-
-      // Optimistically remove the product
-      queryClient.setQueriesData(
-        { queryKey: ["products"] },
-        (oldData) => {
-          if (!oldData) return oldData;
-
-          const productExists = oldData.products.some(
-            (product) => product.id === productId
-          );
-
-          if (!productExists) return oldData;
-
-          return {
-            ...oldData,
-            products: oldData.products.filter(
-              (product) => product.id !== productId
-            ),
-            total: Math.max(0, oldData.total - 1),
-          };
-        }
-      );
-
-      return { previousProducts };
-    },
-
-    onError: (_error, _productId, context) => {
-      context?.previousProducts?.forEach(([queryKey, data]) => {
-        queryClient.setQueryData(queryKey, data);
-      });
-    },
-
-    onSettled: () => {
+    onSuccess: () => {
       queryClient.invalidateQueries({
         queryKey: ["products"],
       });
@@ -107,10 +36,11 @@ export function useProductMutations() {
 
   return {
     addProduct: addMutation.mutate,
-    deleteProduct: deleteMutation.mutate,
     isAdding: addMutation.isPending,
-    isDeleting: deleteMutation.isPending,
     addError: addMutation.error,
+
+    deleteProduct: deleteMutation.mutate,
+    isDeleting: deleteMutation.isPending,
     deleteError: deleteMutation.error,
   };
 }
