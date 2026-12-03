@@ -11,26 +11,25 @@ import {
   fetchCategories,
 } from "../services/productApi";
 
-const LIMIT = 8;
+const LIMIT = 12;
 
 export function useProducts(page = 1, category = "") {
   const queryClient = useQueryClient();
 
-  // Fetch product categories
   const categoriesQuery = useQuery({
     queryKey: ["categories"],
     queryFn: fetchCategories,
     staleTime: 5 * 60 * 1000,
   });
 
-  // Fetch products, optionally filtered by category
   const query = useQuery({
     queryKey: ["products", category, page],
-    queryFn: () => fetchProducts({
-      page,
-      limit: LIMIT,
-      category,
-    }),
+    queryFn: () =>
+      fetchProducts({
+        page,
+        limit: LIMIT,
+        category,
+      }),
     placeholderData: keepPreviousData,
     staleTime: 5 * 60 * 1000,
   });
@@ -63,6 +62,7 @@ export function useProducts(page = 1, category = "") {
       (query.data?.total || 0) / LIMIT
     ),
     currentPage: page,
+    limit: LIMIT,
 
     categories: categoriesQuery.data || [],
     categoriesLoading: categoriesQuery.isPending,
