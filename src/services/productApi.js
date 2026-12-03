@@ -4,7 +4,7 @@ const API_URL = "https://dummyjson.com";
 // GET: Fetch products with pagination and optional category
 export const fetchProducts = async ({
   page = 1,
-  limit = 8,
+  limit = 12,
   category = "",
 } = {}) => {
   const skip = (page - 1) * limit;
