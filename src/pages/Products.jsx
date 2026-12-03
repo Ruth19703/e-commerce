@@ -1,5 +1,5 @@
 
-import React, { useState, useMemo } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 
 import ProductGrid from "../components/ProductGrid";
@@ -12,15 +12,19 @@ import { useProducts } from "../hooks/useProducts";
 import { useProductMutations } from "../hooks/useProductMutations";
 
 function Products() {
-  const [page, setPage] = useState(1);
   const [search, setSearch] = useState("");
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
 
   const selectedCategory = searchParams.get("category") || "";
 
+  const pageFromUrl = Number(searchParams.get("page")) || 1;
+  const page = Math.max(1, pageFromUrl);
+
   const {
     products,
+    total,
     totalPages,
+    limit,
     isPending,
     isError,
     error,
@@ -34,11 +38,37 @@ function Products() {
     deleteError,
   } = useProductMutations();
 
+  // Update the URL when the selected page changes
+  const handlePageChange = (newPage) => {
+    if (newPage < 1 || newPage > totalPages) return;
+
+    const nextParams = new URLSearchParams(searchParams);
+
+    if (newPage === 1) {
+      nextParams.delete("page");
+    } else {
+      nextParams.set("page", String(newPage));
+    }
+
+    setSearchParams(nextParams);
+  };
+
+  // Scroll to the top whenever the page changes
+  useEffect(() => {
+    window.scrollTo({
+      top: 0,
+      behavior: "smooth",
+    });
+  }, [page]);
+
   const filteredProducts = useMemo(() => {
     return products.filter((product) =>
       product.title.toLowerCase().includes(search.toLowerCase())
     );
   }, [products, search]);
+
+  const showingFrom = total === 0 ? 0 : (page - 1) * limit + 1;
+  const showingTo = Math.min(page * limit, total);
 
   return (
     <div className="min-h-screen bg-[#FAF7F2]">
@@ -67,7 +97,7 @@ function Products() {
             <button
               type="button"
               onClick={() => {
-                window.location.href = "/products";
+                setSearchParams({});
               }}
               className="text-sm font-semibold text-[#8B6246] underline"
             >
@@ -125,18 +155,24 @@ function Products() {
               }
             />
           ) : (
-            <ProductGrid
-              products={filteredProducts}
-              onDelete={deleteProduct}
-              isDeleting={isDeleting}
-            />
+            <>
+              <p className="mb-5 text-sm text-[#8A7768]" aria-live="polite">
+                Showing {showingFrom}–{showingTo} of {total} products
+              </p>
+
+              <ProductGrid
+                products={filteredProducts}
+                onDelete={deleteProduct}
+                isDeleting={isDeleting}
+              />
+            </>
           )}
 
-          {!isPending && !isError && !search && (
+          {!isPending && !isError && !search && totalPages > 1 && (
             <Pagination
               currentPage={page}
               totalPages={totalPages}
-              onPageChange={setPage}
+              onPageChange={handlePageChange}
               isLoading={isFetching}
             />
           )}
