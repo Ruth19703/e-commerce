@@ -36,7 +36,7 @@ npm install @tanstack/react-query
 npm install react-router-dom
 npm install @fortawesome/fontawesome-free
 npm install -D @tanstack/react-query-devtools
-```
+
 
 ### Step 2: Organizing the Project Structure
 
