@@ -2,7 +2,7 @@
 import React from "react";
 import { Link, NavLink } from "react-router-dom";
 
-function Navbar({ search = "", setSearch }) {
+function Navbar() {
   const linkStyle = ({ isActive }) =>
     `flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition ${
       isActive
@@ -20,12 +20,9 @@ function Navbar({ search = "", setSearch }) {
           <span className="grid h-10 w-10 place-items-center rounded-xl bg-[#8B6246] text-white">
             E
           </span>
-          <span>
-            NOVA<span className="text-[#A87955]"></span>
-          </span>
+          <span>NOVA</span>
         </Link>
 
-        
         <div className="flex flex-wrap items-center gap-2">
           <NavLink to="/products" className={linkStyle}>
             <i className="fas fa-box"></i>
